@@ -3,7 +3,7 @@
    Movimentacao Financeira / AAAA / MM AAAA / DD MM AAAA / Pagamento / Detalhamento / SIAFE - Agendamento
    A data vem do nome do lote: @AAAAMMDD - ...
    - Se a pasta do dia nao existir: so avisa (nao cria).
-   - Se o arquivo ja existir: pergunta se pode substituir. */
+   - Se o arquivo ja existir: substitui sempre (o arquivo novo vira o original). */
 (function () {
   var HOST = 'rioprevidenciarjgovbr.sharepoint.com';
   var SITE = '/sites/RPPag';
@@ -123,14 +123,10 @@
           it.classe = 'lotesSp_av'; it.pular = true; desenhar(); continue;
         }
         var alvo = it.dest.pasta + '/' + it.file.name;
-        if (await existeArquivo(alvo)) {
-          if (!confirm('Já existe um arquivo com esse nome na pasta do dia ' + it.dest.dia + ':\n\n' + it.file.name + '\n\nSubstituir pelo novo?')) {
-            it.status = 'Já existia; você escolheu não substituir.'; it.classe = 'lotesSp_pu'; it.pular = true; desenhar(); continue;
-          }
-        }
+        var substituiu = await existeArquivo(alvo);   /* sempre substitui: o arquivo novo vira o original */
         it.status = 'Enviando...'; desenhar();
         await enviar(it.dest.pasta, it.file);
-        it.feito = true; it.classe = 'lotesSp_ok'; it.status = 'Enviado para ' + it.dest.dia;
+        it.feito = true; it.classe = 'lotesSp_ok'; it.status = (substituiu ? 'Substituído em ' : 'Enviado para ') + it.dest.dia;
         it.link = location.origin + SITE + '/Shared%20Documents/Forms/AllItems.aspx?id=' + encodeURIComponent(it.dest.pasta);
       } catch (e) {
         it.status = 'ERRO: ' + e.message; it.classe = 'lotesSp_av';
