@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Lotes Agendados – SIAFE → SharePoint</title>
+<style>
+  :root{--azul:#0b5cad;--azul-esc:#08427d;--azul-cl:#e8f1fb;--txt:#1d2733;--cinza:#5f6b7a;--borda:#d9e3ef}
+  *{box-sizing:border-box}
+  body{margin:0;font:16px/1.6 "Segoe UI",system-ui,Arial,sans-serif;color:var(--txt);background:#f4f7fb}
+  a{color:var(--azul)}
+  .topo{background:linear-gradient(135deg,var(--azul-esc),var(--azul));color:#fff;padding:48px 20px 64px}
+  .topo .in{max-width:900px;margin:0 auto}
+  .topo h1{margin:0 0 8px;font-size:34px;letter-spacing:-.5px}
+  .topo p{margin:0;font-size:18px;opacity:.92;max-width:640px}
+  .wrap{max-width:900px;margin:-36px auto 0;padding:0 20px 40px}
+  .resumo{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin-bottom:28px}
+  .resumo div{background:#fff;border:1px solid var(--borda);border-radius:12px;padding:16px 18px;box-shadow:0 4px 14px rgba(11,92,173,.08)}
+  .resumo b{display:block;color:var(--azul);font-size:13px;text-transform:uppercase;letter-spacing:.5px}
+  .resumo span{font-size:15px}
+  section{background:#fff;border:1px solid var(--borda);border-radius:14px;padding:26px 28px;margin-bottom:22px;box-shadow:0 4px 14px rgba(11,92,173,.06)}
+  section h2{margin:0 0 4px;font-size:23px;display:flex;align-items:center;gap:12px}
+  section h2 .n{background:var(--azul);color:#fff;border-radius:50%;width:34px;height:34px;display:inline-flex;align-items:center;justify-content:center;font-size:17px;flex:none}
+  section .quando{color:var(--cinza);margin:0 0 18px 46px}
+  .passo{display:flex;gap:14px;margin:18px 0}
+  .passo .b{flex:none;width:28px;height:28px;border-radius:50%;border:2px solid var(--azul);color:var(--azul);font-weight:700;display:flex;align-items:center;justify-content:center;font-size:14px;margin-top:1px}
+  .passo .c{flex:1;min-width:0}
+  .passo .c p{margin:0 0 6px}
+  kbd{background:#fff;border:1px solid #b9c6d6;border-bottom-width:3px;border-radius:5px;padding:1px 7px;font:600 14px Consolas,monospace}
+  code{background:var(--azul-cl);color:var(--azul-esc);padding:1px 6px;border-radius:4px;font-size:14px;word-break:break-word}
+  .print{margin:12px 0 4px;border:1px solid var(--borda);border-radius:10px;overflow:hidden;box-shadow:0 6px 20px rgba(0,0,0,.08)}
+  .print img{display:block;width:100%;height:auto}
+  .legenda{font-size:13px;color:var(--cinza);margin:4px 0 0}
+  .botoes{display:flex;gap:14px;flex-wrap:wrap;margin:12px 0 6px}
+  .bm{display:inline-flex;align-items:center;gap:8px;padding:12px 20px;border-radius:8px;background:var(--azul);color:#fff!important;text-decoration:none;font-weight:600;font-size:16px;cursor:grab;box-shadow:0 3px 0 var(--azul-esc)}
+  .bm:active{cursor:grabbing}
+  .bm.sp{background:#1a73c9}
+  .navegador{border:1px solid var(--borda);border-radius:10px;overflow:hidden;margin:12px 0 4px;background:#fff;font-size:13px}
+  .navegador .barra{background:#eef2f7;padding:8px 12px;display:flex;gap:8px;align-items:center}
+  .navegador .url{flex:1;background:#fff;border-radius:16px;padding:4px 12px;color:#6b7785}
+  .navegador .fav{background:#f8fafc;border-top:1px solid #e3e9f0;padding:6px 12px;display:flex;gap:14px;align-items:center;color:#445;flex-wrap:wrap}
+  .navegador .fav .novo{background:var(--azul-cl);border:1px dashed var(--azul);color:var(--azul-esc);border-radius:6px;padding:2px 10px;font-weight:600}
+  .navegador .seta{color:var(--azul);font-weight:700}
+  .navegador .tela{height:56px;display:flex;align-items:center;justify-content:center;color:#9aa6b4}
+  .arquivo{display:flex;align-items:center;gap:12px;background:#f8fafc;border:1px solid var(--borda);border-radius:10px;padding:10px 14px;margin:10px 0}
+  .arquivo .ic{width:34px;height:40px;border-radius:4px;background:#1d6f42;color:#fff;font:700 11px Arial;display:flex;align-items:flex-end;justify-content:center;padding-bottom:5px;flex:none}
+  .excel{overflow:auto;border:1px solid var(--borda);border-radius:10px;margin:10px 0}
+  .excel table{border-collapse:collapse;font:13px Calibri,"Segoe UI",Arial;white-space:nowrap;width:100%}
+  .excel th{background:var(--azul);color:#fff;text-align:left;padding:5px 10px;font-weight:700}
+  .excel td{border-bottom:1px solid #edf1f5;padding:4px 10px}
+  .excel td.v{text-align:right}
+  .excel tr.tot td{font-weight:700;background:#f4f7fb}
+  .msgs{display:grid;gap:8px;margin:10px 0}
+  .msg{border-radius:8px;padding:9px 14px;font-size:15px}
+  .ok{background:#eaf6ec;color:#0f6b1f}.av{background:#fdecee;color:#9b1c28}.pe{background:#fff6e0;color:#7a5600}
+  .dica{background:var(--azul-cl);border-left:4px solid var(--azul);border-radius:6px;padding:12px 16px;margin:14px 0;font-size:15px}
+  .seguro{background:#fdecee;border-left:4px solid #c50f1f;border-radius:6px;padding:12px 16px;font-size:15px}
+  details{border:1px solid var(--borda);border-radius:8px;padding:10px 14px;margin:8px 0;background:#fff}
+  details summary{cursor:pointer;font-weight:600}
+  details p{margin:8px 0 2px}
+  footer{max-width:900px;margin:0 auto;padding:10px 20px 30px;display:flex;justify-content:flex-end}
+  footer div{text-align:right;font-size:13px;color:var(--cinza);line-height:1.4}
+  footer b{color:var(--azul-esc)}
+  @media (max-width:700px){.resumo{grid-template-columns:1fr}section{padding:20px 18px}section .quando{margin-left:0}.topo h1{font-size:28px}}
+</style>
+</head>
+<body>
+
+<div class="topo"><div class="in">
+  <h1>Lotes Agendados</h1>
+  <p>Baixe os lotes de agendamento do SIAFE em Excel (.xlsx) e envie cada um para a pasta certa do SharePoint, em poucos cliques.</p>
+</div></div>
+
+<div class="wrap">
+
+  <div class="resumo">
+    <div><b>Parte 1 · uma vez só</b><span>Colocar os 2 botões nos favoritos</span></div>
+    <div><b>Parte 2 · no SIAFE</b><span>Marcar os lotes e baixar em .xlsx</span></div>
+    <div><b>Parte 3 · no SharePoint</b><span>Enviar os arquivos para a pasta do dia</span></div>
+  </div>
+
+  <section>
+    <h2><span class="n">1</span>Instalar os botões</h2>
+    <p class="quando">Só na primeira vez. Leva 1 minuto. Não instala nenhum programa.</p>
+
+    <div class="passo"><div class="b">a</div><div class="c">
+      <p>Deixe a <b>barra de favoritos</b> aparecendo no navegador (Chrome ou Edge). Aperte ao mesmo tempo:</p>
+      <p><kbd>Ctrl</kbd> + <kbd>Shift</kbd> + <kbd>B</kbd></p>
+      <p class="legenda">Ela aparece logo abaixo da barra de endereço. Se sumir, aperte de novo.</p>
+    </div></div>
+
+    <div class="passo"><div class="b">b</div><div class="c">
+      <p><b>Clique, segure e arraste</b> cada botão azul abaixo até a barra de favoritos, e solte. <u>Não clique</u> neles aqui nesta página.</p>
+      <div class="botoes">
+        <a class="bm" href="#" data-src="siafe.js" title="Arraste para a barra de favoritos">⬇ Baixar lotes</a>
+        <a class="bm sp" href="#" data-src="sharepoint.js" title="Arraste para a barra de favoritos">⬆ Enviar lotes</a>
+      </div>
+      <p class="legenda">Depois de arrastar, a barra fica assim:</p>
+      <div class="navegador">
+        <div class="barra"><span>←&nbsp; →&nbsp; ⟳</span><span class="url">siafe2.fazenda.rj.gov.br</span></div>
+        <div class="fav"><span>★ Favoritos</span><span class="seta">→</span><span class="novo">⬇ Baixar lotes</span><span class="novo">⬆ Enviar lotes</span></div>
+        <div class="tela">(página do site)</div>
+      </div>
+    </div></div>
+
+    <div class="dica">Pronto, não precisa fazer mais nada. Os botões ficam salvos no navegador e você usa sempre que precisar.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">2</span>Baixar os lotes no SIAFE</h2>
+    <p class="quando">Sempre que precisar dos lotes agendados.</p>
+
+    <div class="passo"><div class="b">a</div><div class="c">
+      <p>Entre no <b>SIAFE</b> normalmente, com seu usuário, senha e código. Pode ficar em qualquer tela.</p>
+    </div></div>
+
+    <div class="passo"><div class="b">b</div><div class="c">
+      <p>Clique em <b>⬇ Baixar lotes</b> na barra de favoritos. Abre uma janela e, em alguns segundos, aparece a lista de lotes agendados.</p>
+    </div></div>
+
+    <div class="passo"><div class="b">c</div><div class="c">
+      <p><b>Escolha os lotes.</b> Você pode:</p>
+      <p>• clicar na <b>Data</b> para ver só os lotes daquele dia;<br>
+         • clicar numa <b>Sigla</b> (MASM, HRA, MFF, SYT...) para marcar todos os lotes dela;<br>
+         • ou marcar e desmarcar a caixinha de cada lote.</p>
+      <div class="print"><img src="siafe-lista.webp" alt="Janela Baixar lotes agendados com a data e a sigla escolhidas e três lotes marcados"></div>
+      <p class="legenda">Exemplo com nomes fictícios: data 03/12/2026 e sigla ABC escolhidas, 3 lotes marcados. Do lado direito aparece o SIAFE trabalhando sozinho. Não precisa mexer nele.</p>
+    </div></div>
+
+    <div class="passo"><div class="b">d</div><div class="c">
+      <p>Clique no botão azul <b>Baixar</b> e espere aparecer <b>"Pronto"</b> embaixo. Cada lote demora alguns segundos.</p>
+      <div class="print"><img src="siafe-pronto.webp" alt="Janela mostrando cada lote baixado e a mensagem Pronto"></div>
+      <div class="dica">Se o navegador perguntar <i>"Este site quer baixar vários arquivos"</i>, clique em <b>Permitir</b>.</div>
+    </div></div>
+
+    <div class="passo"><div class="b">e</div><div class="c">
+      <p>Os arquivos ficam na pasta <b>Downloads</b> do computador, já em <b>.xlsx</b> e com o nome do lote:</p>
+      <div class="arquivo"><div class="ic">XLSX</div><div><b>@20261203 - 1 - ABC - 6904 - EXEMPLO.xlsx</b><br><span class="legenda">Pasta Downloads</span></div></div>
+      <p class="legenda">Por dentro, cada planilha traz uma linha por PD e o total no final:</p>
+      <div class="excel"><table>
+        <tr><th>Tipo de PD</th><th>UG Pagadora</th><th>Favorecido</th><th>Número da PD</th><th>Programação</th><th>Status Execução</th><th>Valor</th></tr>
+        <tr><td>Orçamentária</td><td>123425 - RIOPREV-TXADM</td><td>EMPRESA EXEMPLO A LTDA</td><td>2026PD00001</td><td>03/12/2026</td><td>Agendada</td><td class="v">12.000,50</td></tr>
+        <tr><td>Orçamentária</td><td>123425 - RIOPREV-TXADM</td><td>EMPRESA EXEMPLO B S.A.</td><td>2026PD00002</td><td>03/12/2026</td><td>Agendada</td><td class="v">345,17</td></tr>
+        <tr class="tot"><td>Total</td><td></td><td></td><td></td><td></td><td></td><td class="v">12.345,67</td></tr>
+      </table></div>
+    </div></div>
+
+    <div class="seguro">🔒 O botão só usa <b>Pesquisar</b>, <b>marcar todas</b>, <b>Imprimir</b> e <b>Sair</b>. Ele <b>nunca</b> clica em Executar, Publicar, Salvar, Excluir ou Alterar Data. Nada muda nos lotes.</div>
+  </section>
+
+  <section>
+    <h2><span class="n">3</span>Enviar para o SharePoint</h2>
+    <p class="quando">Depois de baixar os lotes.</p>
+
+    <div class="passo"><div class="b">a</div><div class="c">
+      <p>Abra o SharePoint <b>RP Pag</b>: <a href="https://rioprevidenciarjgovbr.sharepoint.com/sites/RPPag" target="_blank" rel="noopener">rioprevidenciarjgovbr.sharepoint.com/sites/RPPag</a>. Pode ser qualquer página do site.</p>
+    </div></div>
+
+    <div class="passo"><div class="b">b</div><div class="c">
+      <p>Clique em <b>⬆ Enviar lotes</b> na barra de favoritos. Depois, clique no quadro tracejado e escolha os arquivos <b>.xlsx</b> na pasta Downloads (ou arraste os arquivos para dentro do quadro).</p>
+      <p>A janela mostra para qual <b>pasta do dia</b> cada arquivo vai. Ela descobre a data sozinha, pelo nome do lote.</p>
+      <div class="print"><img src="sp-escolher.webp" alt="Janela Enviar lotes com dois arquivos escolhidos e a pasta de destino de cada um"></div>
+    </div></div>
+
+    <div class="passo"><div class="b">c</div><div class="c">
+      <p>Clique em <b>Enviar</b>. Cada arquivo vai para:</p>
+      <p><code>Movimentação Financeira › 2026 › 12 2026 › 03 12 2026 › Pagamento › Detalhamento › SIAFE - Agendamento</code></p>
+      <div class="print"><img src="sp-enviado.webp" alt="Resultado do envio: dois arquivos enviados e um aviso de pasta inexistente"></div>
+      <p class="legenda">O que cada mensagem quer dizer:</p>
+      <div class="msgs">
+        <div class="msg ok">✔ <b>Enviado</b>: o arquivo está na pasta do dia. Clique na mensagem para abrir a pasta.</div>
+        <div class="msg av">✖ <b>A pasta do dia não existe</b>: o arquivo não foi enviado. Crie a pasta no SharePoint e envie de novo.</div>
+        <div class="msg pe">? <b>Já existe um arquivo com esse nome</b>: ele pergunta antes. <b>OK</b> substitui pelo novo e <b>Cancelar</b> mantém o antigo.</div>
+      </div>
+    </div></div>
+  </section>
+
+  <section>
+    <h2><span class="n">?</span>Se algo der errado</h2>
+    <details><summary>Cliquei no botão e apareceu "Abra o SIAFE" ou "Abra o SharePoint"</summary>
+      <p>Cada botão funciona só no seu site: <b>Baixar lotes</b> dentro do SIAFE e <b>Enviar lotes</b> dentro do SharePoint RP Pag. Abra o site certo e clique de novo.</p></details>
+    <details><summary>Apareceu "não achei o menu Execução de PD (o login caiu?)"</summary>
+      <p>A sessão do SIAFE expirou. Feche a janela, entre no SIAFE de novo e clique em <b>Baixar lotes</b>.</p></details>
+    <details><summary>Um lote deu ERRO na lista</summary>
+      <p>Os outros lotes continuam baixando normalmente. Depois tente baixar só o lote que deu erro. Se continuar, avise o Matheus com a mensagem que apareceu.</p></details>
+    <details><summary>O navegador baixou só o primeiro arquivo</summary>
+      <p>O navegador bloqueou os downloads múltiplos. Clique no ícone de download bloqueado na barra de endereço, escolha <b>Permitir sempre</b> e baixe de novo.</p></details>
+    <details><summary>Preciso fazer algo no Excel depois?</summary>
+      <p>Não. O arquivo já sai em .xlsx, com o nome do lote, pronto para enviar.</p></details>
+  </section>
+
+</div>
+
+<footer><div>Feito por <b>Matheus André dos Santos Mendonça</b><br>ID 51612119</div></footer>
+<script>
+/* Monta os botoes (favoritos) a partir dos arquivos siafe.js e sharepoint.js deste site */
+document.querySelectorAll('a.bm[data-src]').forEach(function (a) {
+  a.style.opacity = '.5';
+  a.addEventListener('click', function (e) { e.preventDefault(); alert('Não clique aqui: arraste este botão para a barra de favoritos.'); });
+  fetch(a.dataset.src, { cache: 'no-cache' }).then(function (r) { return r.text(); }).then(function (c) {
+    c = c.replace(/\/\*[\s\S]*?\*\//g, '').split('\n').map(function (l) { return l.trim(); }).filter(Boolean).join('\n');
+    a.href = 'javascript:' + encodeURIComponent(c);
+    a.style.opacity = '';
+  });
+});
+</script>
+</body>
+</html>
