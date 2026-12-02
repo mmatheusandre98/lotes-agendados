@@ -130,19 +130,13 @@
     <div class="passo"><div class="b">d</div><div class="c">
       <p>Clique no botão azul <b>Baixar</b> e espere aparecer <b>"Pronto"</b> embaixo. Cada lote demora alguns segundos.</p>
       <div class="print"><img src="siafe-pronto.webp" alt="Janela mostrando cada lote baixado e a mensagem Pronto"></div>
-      <div class="dica">Se o navegador perguntar <i>"Este site quer baixar vários arquivos"</i>, clique em <b>Permitir</b>.</div>
+      <div class="dica"><b>Só na primeira vez:</b> o navegador pede para escolher uma pasta. Escolha <b>Downloads</b> e clique em <b>Selecionar pasta</b>. Depois, em <b>"Permitir que o site edite arquivos?"</b>, clique em <b>Editar arquivos</b>. Assim, se o lote já existir na pasta, o arquivo é <b>substituído</b> (sem criar "(1)", "(2)"...).</div>
     </div></div>
 
     <div class="passo"><div class="b">e</div><div class="c">
-      <p>Os arquivos ficam na pasta <b>Downloads</b> do computador, já em <b>.xlsx</b> e com o nome do lote:</p>
+      <p>Os arquivos ficam na pasta <b>Downloads</b> do computador, já em <b>.xlsx</b>, com o nome do lote e no mesmo formato da planilha do SIAFE (brasão, títulos, cabeçalho e total):</p>
       <div class="arquivo"><div class="ic">XLSX</div><div><b>@20261203 - 1 - ABC - 6904 - EXEMPLO.xlsx</b><br><span class="legenda">Pasta Downloads</span></div></div>
-      <p class="legenda">Por dentro, cada planilha traz uma linha por PD e o total no final:</p>
-      <div class="excel"><table>
-        <tr><th>Tipo de PD</th><th>UG Pagadora</th><th>Favorecido</th><th>Número da PD</th><th>Programação</th><th>Status Execução</th><th>Valor</th></tr>
-        <tr><td>Orçamentária</td><td>123425 - RIOPREV-TXADM</td><td>EMPRESA EXEMPLO A LTDA</td><td>2026PD00001</td><td>03/12/2026</td><td>Agendada</td><td class="v">12.000,50</td></tr>
-        <tr><td>Orçamentária</td><td>123425 - RIOPREV-TXADM</td><td>EMPRESA EXEMPLO B S.A.</td><td>2026PD00002</td><td>03/12/2026</td><td>Agendada</td><td class="v">345,17</td></tr>
-        <tr class="tot"><td>Total</td><td></td><td></td><td></td><td></td><td></td><td class="v">12.345,67</td></tr>
-      </table></div>
+
     </div></div>
 
     <div class="seguro">🔒 O botão só usa <b>Pesquisar</b>, <b>marcar todas</b>, <b>Imprimir</b> e <b>Sair</b>. Ele <b>nunca</b> clica em Executar, Publicar, Salvar, Excluir ou Alterar Data. Nada muda nos lotes.</div>
@@ -170,7 +164,7 @@
       <div class="msgs">
         <div class="msg ok">✔ <b>Enviado</b>: o arquivo está na pasta do dia. Clique na mensagem para abrir a pasta.</div>
         <div class="msg av">✖ <b>A pasta do dia não existe</b>: o arquivo não foi enviado. Crie a pasta no SharePoint e envie de novo.</div>
-        <div class="msg pe">? <b>Já existe um arquivo com esse nome</b>: ele pergunta antes. <b>OK</b> substitui pelo novo e <b>Cancelar</b> mantém o antigo.</div>
+        <div class="msg pe">↻ <b>Substituído</b>: já existia um arquivo com esse nome na pasta; ele foi trocado pelo novo, que passa a ser o original.</div>
       </div>
     </div></div>
   </section>
@@ -185,6 +179,8 @@
       <p>Os outros lotes continuam baixando normalmente. Depois tente baixar só o lote que deu erro. Se continuar, avise o Matheus com a mensagem que apareceu.</p></details>
     <details><summary>O navegador baixou só o primeiro arquivo</summary>
       <p>O navegador bloqueou os downloads múltiplos. Clique no ícone de download bloqueado na barra de endereço, escolha <b>Permitir sempre</b> e baixe de novo.</p></details>
+    <details><summary>O navegador pediu de novo para escolher a pasta ou para "editar arquivos"</summary>
+      <p>Às vezes o navegador pede a confirmação de novo. Escolha <b>Downloads</b> (ou clique em <b>Editar arquivos</b>) e continue.</p></details>
     <details><summary>Preciso fazer algo no Excel depois?</summary>
       <p>Não. O arquivo já sai em .xlsx, com o nome do lote, pronto para enviar.</p></details>
   </section>
