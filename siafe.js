@@ -420,7 +420,7 @@ function gerarPlanilhaSiafe(rel) {
         '<ol><li>Clique em <b>Escolher pasta</b>.</li>' +
         '<li>Na janela, entre em <b>Downloads</b> e clique em <b>Nova pasta</b>. Dê o nome <b>Lotes SIAFE</b>.</li>' +
         '<li>Entre na pasta <b>Lotes SIAFE</b>, clique em <b>Selecionar pasta</b> e depois em <b>Editar arquivos</b>.</li></ol>' +
-        '<div class="obs">Não escolha a própria Downloads, a Área de Trabalho, Documentos nem o disco C:. O Chrome bloqueia essas pastas ' +
+        '<div class="obs">Não escolha a própria Downloads, a Área de Trabalho, Documentos nem o disco C:. O Chrome e o Edge bloqueiam essas pastas ' +
         '("contém arquivos do sistema"). Se aparecer esse aviso, clique em <b>Escolher uma pasta diferente</b> e escolha a subpasta.</div>' +
         '<div class="bt"><button id="lotesAg_pastaSim">Escolher pasta</button><button id="lotesAg_pastaNao">Baixar sem escolher pasta</button></div>';
       $('lotesAg_foot').before(box);
@@ -438,7 +438,7 @@ function gerarPlanilhaSiafe(rel) {
           fim(h);
         } catch (e) {
           var msg = e && e.name === 'AbortError'
-            ? 'Nenhuma pasta foi escolhida (ou o Chrome bloqueou a pasta). Siga os passos abaixo e escolha a subpasta <b>Lotes SIAFE</b>.'
+            ? 'Nenhuma pasta foi escolhida (ou o navegador bloqueou a pasta). Siga os passos abaixo e escolha a subpasta <b>Lotes SIAFE</b>.'
             : 'O navegador não liberou essa pasta (' + (e && e.message) + '). Escolha uma subpasta, como <b>Downloads\\Lotes SIAFE</b>.';
           box.querySelector('.av') ? box.querySelector('.av').innerHTML = msg
             : box.querySelector('b').insertAdjacentHTML('afterend', '<div class="av">' + msg + '</div>');
