@@ -192,6 +192,13 @@ function gerarPlanilhaSiafe(rel) {
     '#lotesAg_baixar{background:#0b5cad!important;color:#fff!important}' +
     '#lotesAg_baixar:disabled{opacity:.5;cursor:default}' +
     '#lotesAg_log{max-height:180px;overflow:auto;padding:8px 14px;background:#fafafa;border-top:1px solid #eee;font-size:12px;white-space:pre-wrap}' +
+    '#lotesAg_pasta{margin:8px 14px;padding:10px 12px;border:2px solid #0b5cad;border-radius:6px;background:#f3f8fe;font-size:13px}' +
+    '#lotesAg_pasta ol{margin:6px 0 6px 18px;padding:0}#lotesAg_pasta li{margin:2px 0}' +
+    '#lotesAg_pasta .obs{color:#555;font-size:12px}' +
+    '#lotesAg_pasta .av{margin:6px 0;padding:6px 8px;background:#fdecea;color:#a40000;border-radius:4px}' +
+    '#lotesAg_pasta .bt{display:flex;gap:8px;margin-top:8px}' +
+    '#lotesAg_pasta button{padding:6px 12px;border-radius:4px;border:1px solid #0b5cad;cursor:pointer;background:#fff;color:#0b5cad}' +
+    '#lotesAg_pastaSim{background:#0b5cad!important;color:#fff!important}' +
     '#lotesAg_right{flex:1;display:flex;flex-direction:column}' +
     '#lotesAg_right div{padding:6px 10px;color:#666;font-size:12px;border-bottom:1px solid #eee}' +
     '#lotesAg_frame{flex:1;border:0;width:100%}';
@@ -207,7 +214,7 @@ function gerarPlanilhaSiafe(rel) {
     '</div>' +
     '<div id="lotesAg_lista">Carregando a lista de lotes do SIAFE...</div>' +
     '<div id="lotesAg_foot"><button id="lotesAg_todos">Marcar todos visíveis</button><button id="lotesAg_nenhum">Desmarcar todos</button>' +
-    '<span style="flex:1"></span><button id="lotesAg_baixar" disabled>Baixar</button></div>' +
+    '<span style="flex:1"></span><button id="lotesAg_trocar" title="Escolher outra pasta para salvar">Trocar pasta</button><button id="lotesAg_baixar" disabled>Baixar</button></div>' +
     '<div id="lotesAg_log"></div>' +
     '</div><div id="lotesAg_right"><div>SIAFE trabalhando aqui (não precisa mexer)</div><iframe id="lotesAg_frame"></iframe></div></div>';
   document.body.appendChild(ov);
@@ -385,12 +392,79 @@ function gerarPlanilhaSiafe(rel) {
   }
 
   function nomeArquivo(n) { return n.replace(/[\\\/:*?"<>|]/g, '-').replace(/\s+$/, '').replace(/\.+$/, ''); }
-  /* Salva SEMPRE na pasta Downloads, como um download normal do navegador. Funciona em qualquer
-     computador (nao depende de escolher pasta, que o Chrome bloqueia em algumas maquinas).
-     Se ja existir em Downloads um arquivo com o mesmo nome, o Chrome cria "nome (1).xlsx": o navegador
-     nao deixa um site apagar ou substituir arquivos de Downloads. O botao "Enviar lotes" tira o " (1)"
-     e envia com o nome exato do lote, substituindo o antigo no SharePoint. */
+  /* Pasta onde salvar (Downloads). Com ela escolhida, o arquivo com o mesmo nome e SUBSTITUIDO
+     (nada de "(1)", "(2)"). A escolha fica guardada neste navegador para as proximas vezes. */
+  var pastaDestino = null;
+  function bancoPasta(modo, valor) {
+    return new Promise(function (ok) {
+      try {
+        var req = indexedDB.open('lotesAgendados', 1);
+        req.onupgradeneeded = function () { req.result.createObjectStore('cfg'); };
+        req.onerror = function () { ok(null); };
+        req.onsuccess = function () {
+          var tx = req.result.transaction('cfg', modo === 'ler' ? 'readonly' : 'readwrite'), st = tx.objectStore('cfg');
+          var op = modo === 'ler' ? st.get('pasta') : st.put(valor, 'pasta');
+          op.onsuccess = function () { ok(op.result || null); }; op.onerror = function () { ok(null); };
+        };
+      } catch (e) { ok(null); }
+    });
+  }
+  /* O Chrome NAO deixa escolher pastas "do sistema": a propria Downloads (em alguns computadores),
+     Area de Trabalho, Documentos, a pasta do usuario, C:\ etc. Ele mostra "Nao e possivel abrir
+     esta pasta... contem arquivos do sistema". Por isso pedimos uma SUBPASTA, ex.: Downloads\Lotes SIAFE. */
+  function perguntarPasta(aviso) {
+    return new Promise(function (ok) {
+      var box = document.createElement('div'); box.id = 'lotesAg_pasta';
+      box.innerHTML =
+        '<b>Onde salvar os lotes?</b>' + (aviso ? '<div class="av">' + aviso + '</div>' : '') +
+        '<ol><li>Clique em <b>Escolher pasta</b>.</li>' +
+        '<li>Na janela, entre em <b>Downloads</b> e clique em <b>Nova pasta</b>. Dê o nome <b>Lotes SIAFE</b>.</li>' +
+        '<li>Entre na pasta <b>Lotes SIAFE</b>, clique em <b>Selecionar pasta</b> e depois em <b>Editar arquivos</b>.</li></ol>' +
+        '<div class="obs">Não escolha a própria Downloads, a Área de Trabalho, Documentos nem o disco C:. O Chrome bloqueia essas pastas ' +
+        '("contém arquivos do sistema"). Se aparecer esse aviso, clique em <b>Escolher uma pasta diferente</b> e escolha a subpasta.</div>' +
+        '<div class="bt"><button id="lotesAg_pastaSim">Escolher pasta</button><button id="lotesAg_pastaNao">Baixar sem escolher pasta</button></div>';
+      $('lotesAg_foot').before(box);
+      function fim(h) { box.remove(); ok(h); }
+      $('lotesAg_pastaNao').onclick = function () {
+        log('Sem pasta escolhida: os arquivos vão para Downloads do jeito normal. Se já existir um com o mesmo nome, o navegador cria "(1)" (o "Enviar lotes" corrige o nome no SharePoint).');
+        fim(null);
+      };
+      $('lotesAg_pastaSim').onclick = async function () {
+        try {
+          var h = await window.showDirectoryPicker({ id: 'lotesAgendados', mode: 'readwrite', startIn: 'downloads' });
+          if ((await h.queryPermission({ mode: 'readwrite' })) !== 'granted' &&
+              (await h.requestPermission({ mode: 'readwrite' })) !== 'granted') throw new Error('sem permissão');
+          await bancoPasta('gravar', h);
+          fim(h);
+        } catch (e) {
+          var msg = e && e.name === 'AbortError'
+            ? 'Nenhuma pasta foi escolhida (ou o Chrome bloqueou a pasta). Siga os passos abaixo e escolha a subpasta <b>Lotes SIAFE</b>.'
+            : 'O navegador não liberou essa pasta (' + (e && e.message) + '). Escolha uma subpasta, como <b>Downloads\\Lotes SIAFE</b>.';
+          box.querySelector('.av') ? box.querySelector('.av').innerHTML = msg
+            : box.querySelector('b').insertAdjacentHTML('afterend', '<div class="av">' + msg + '</div>');
+        }
+      };
+    });
+  }
+  async function obterPasta(trocar) {
+    if (!window.showDirectoryPicker) return null;               /* navegador sem suporte: baixa do jeito normal */
+    if (!trocar) {
+      try {
+        var h = await bancoPasta('ler');
+        if (h && (await h.queryPermission({ mode: 'readwrite' })) === 'granted') return h;
+        if (h && (await h.requestPermission({ mode: 'readwrite' })) === 'granted') return h;
+      } catch (e) {}
+    }
+    return perguntarPasta();
+  }
   async function salvar(blob, nome) {
+    if (pastaDestino) {
+      try {
+        var fh = await pastaDestino.getFileHandle(nome, { create: true });
+        var w = await fh.createWritable(); await w.write(blob); await w.close();
+        return;
+      } catch (e) { log('   (não consegui gravar direto na pasta: ' + e.message + '; baixando do jeito normal)'); }
+    }
     var a = document.createElement('a');
     a.href = URL.createObjectURL(blob); a.download = nome;
     document.body.appendChild(a); a.click();
@@ -445,12 +519,20 @@ function gerarPlanilhaSiafe(rel) {
     var n = lotes.filter(function (l) { return marcados.has(chave(l)); }).length;
     var b = $('lotesAg_baixar'); b.textContent = 'Baixar ' + n + (n === 1 ? ' lote' : ' lotes'); b.disabled = !n || rodando;
   }
+  $('lotesAg_trocar').onclick = async function () {
+    if (rodando || $('lotesAg_pasta') || !window.showDirectoryPicker) return;
+    var h = await obterPasta(true);
+    if (h) log('Pasta escolhida: ' + h.name + '. Os próximos lotes serão salvos nela.');
+  };
   $('lotesAg_todos').onclick = function () { visiveis().forEach(function (l) { marcados.add(chave(l)); }); desenhar(); };
   $('lotesAg_nenhum').onclick = function () { marcados.clear(); filtroSigla.clear(); desenhar(); };
 
   $('lotesAg_baixar').onclick = async function () {
     var fila = lotes.filter(function (l) { return marcados.has(chave(l)); });
-    if (!fila.length) return;
+    if (!fila.length || $('lotesAg_pasta')) return;
+    $('lotesAg_baixar').disabled = true;
+    pastaDestino = await obterPasta();
+    if (pastaDestino) log('Salvando em: ' + pastaDestino.name + ' (arquivos com o mesmo nome são substituídos)');
     rodando = true; desenhar();
     var ok = 0, erros = [];
     for (var i = 0; i < fila.length; i++) {
@@ -466,8 +548,7 @@ function gerarPlanilhaSiafe(rel) {
     }
     rodando = false; desenhar();
     log('\nPronto: ' + ok + ' baixado(s)' + (erros.length ? ', ' + erros.length + ' com erro.' : '.') +
-      '\nOs arquivos .xlsx estão na pasta Downloads, prontos para o botão "Enviar lotes" no SharePoint.' +
-      '\nSe algum lote já estava em Downloads, o navegador pode ter salvo como "(1)". Tudo bem: o "Enviar lotes" usa o nome certo e substitui o antigo.' +
+      '\nOs arquivos .xlsx estão ' + (pastaDestino ? 'na pasta ' + pastaDestino.name : 'em Downloads') + ', prontos para o botão "Enviar lotes" no SharePoint.' +
       '\nSe o navegador perguntar se pode baixar vários arquivos, clique em Permitir.');
   };
 
