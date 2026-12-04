@@ -130,12 +130,12 @@
     <div class="passo"><div class="b">d</div><div class="c">
       <p>Clique no botão azul <b>Baixar</b> e espere aparecer <b>"Pronto"</b> embaixo. Cada lote demora alguns segundos.</p>
       <div class="print"><img src="siafe-pronto.webp" alt="Janela mostrando cada lote baixado e a mensagem Pronto"></div>
-      <div class="dica"><b>Só na primeira vez:</b> aparece o quadro <b>"Onde salvar os lotes?"</b>. Clique em <b>Escolher pasta</b>, entre em <b>Downloads</b>, clique em <b>Nova pasta</b> e dê o nome <b>Lotes SIAFE</b>. Entre nessa pasta, clique em <b>Selecionar pasta</b> e depois, em <b>"Permitir que o site edite arquivos?"</b>, clique em <b>Editar arquivos</b>. Assim, se o lote já existir na pasta, o arquivo é <b>substituído</b> (sem criar "(1)", "(2)"...).<br><b>Importante:</b> não escolha a própria Downloads, a Área de Trabalho, Documentos nem o disco C:. O Chrome bloqueia essas pastas. Para mudar a pasta depois, use o botão <b>Trocar pasta</b>.</div>
+      <div class="dica"><b>Os arquivos vão sempre para a pasta Downloads</b>, sem precisar escolher pasta. Se o lote já estava em Downloads, o navegador salva a cópia nova como <b>"(1)"</b>. Não tem problema: na hora de enviar, o botão <b>Enviar lotes</b> usa o nome exato do lote e <b>substitui</b> o arquivo antigo no SharePoint.</div>
     </div></div>
 
     <div class="passo"><div class="b">e</div><div class="c">
-      <p>Os arquivos ficam na pasta <b>Downloads\Lotes SIAFE</b> do computador (ou na pasta que você escolheu), já em <b>.xlsx</b>, com o nome do lote e no mesmo formato da planilha do SIAFE (brasão, títulos, cabeçalho e total):</p>
-      <div class="arquivo"><div class="ic">XLSX</div><div><b>@20261203 - 1 - ABC - 6904 - EXEMPLO.xlsx</b><br><span class="legenda">Pasta Downloads\Lotes SIAFE</span></div></div>
+      <p>Os arquivos ficam na pasta <b>Downloads</b> do computador, já em <b>.xlsx</b>, com o nome do lote e no mesmo formato da planilha do SIAFE (brasão, títulos, cabeçalho e total):</p>
+      <div class="arquivo"><div class="ic">XLSX</div><div><b>@20261203 - 1 - ABC - 6904 - EXEMPLO.xlsx</b><br><span class="legenda">Pasta Downloads</span></div></div>
 
     </div></div>
 
@@ -151,7 +151,7 @@
     </div></div>
 
     <div class="passo"><div class="b">b</div><div class="c">
-      <p>Clique em <b>⬆ Enviar lotes</b> na barra de favoritos. Depois, clique no quadro tracejado e escolha os arquivos <b>.xlsx</b> na pasta <b>Downloads\Lotes SIAFE</b> (ou arraste os arquivos para dentro do quadro).</p>
+      <p>Clique em <b>⬆ Enviar lotes</b> na barra de favoritos. Depois, clique no quadro tracejado e escolha os arquivos <b>.xlsx</b> na pasta <b>Downloads</b> (ou arraste os arquivos para dentro do quadro).</p>
       <p>A janela mostra para qual <b>pasta do dia</b> cada arquivo vai. Ela descobre a data sozinha, pelo nome do lote.</p>
       <div class="print"><img src="sp-escolher.webp" alt="Janela Enviar lotes com dois arquivos escolhidos e a pasta de destino de cada um"></div>
     </div></div>
@@ -179,10 +179,10 @@
       <p>Os outros lotes continuam baixando normalmente. Depois tente baixar só o lote que deu erro. Se continuar, avise o Matheus com a mensagem que apareceu.</p></details>
     <details><summary>O navegador baixou só o primeiro arquivo</summary>
       <p>O navegador bloqueou os downloads múltiplos. Clique no ícone de download bloqueado na barra de endereço, escolha <b>Permitir sempre</b> e baixe de novo.</p></details>
-    <details><summary>Apareceu "Não é possível abrir esta pasta... contém arquivos do sistema"</summary>
-      <p>O Chrome não deixa salvar direto em pastas do sistema (a própria Downloads em alguns computadores, Área de Trabalho, Documentos, disco C:). Clique em <b>Escolher uma pasta diferente</b>, entre em <b>Downloads</b>, clique em <b>Nova pasta</b>, dê o nome <b>Lotes SIAFE</b>, entre nela e clique em <b>Selecionar pasta</b>. Se preferir, clique em <b>Baixar sem escolher pasta</b>: os arquivos vão para Downloads do jeito normal, mas um arquivo repetido pode ganhar "(1)" no nome.</p></details>
-    <details><summary>O navegador pediu de novo para escolher a pasta ou para "editar arquivos"</summary>
-      <p>Às vezes o navegador pede a confirmação de novo. Escolha a pasta <b>Lotes SIAFE</b> (ou clique em <b>Editar arquivos</b>) e continue.</p></details>
+    <details><summary>Apareceram arquivos com "(1)", "(2)" no nome em Downloads</summary>
+      <p>O navegador não deixa um site substituir arquivos que já estão em Downloads, então ele cria uma cópia com "(1)". Pode enviar normalmente: o <b>Enviar lotes</b> tira o "(1)", envia com o nome exato do lote e substitui o antigo no SharePoint. Se escolher o original e a cópia juntos, ele envia só o mais novo. Se quiser, apague as cópias antigas de Downloads depois.</p></details>
+    <details><summary>O navegador abre a janela "Salvar como" para cada arquivo</summary>
+      <p>O Chrome está configurado para perguntar onde salvar. Em <b>Configurações › Downloads</b>, desligue <b>"Perguntar onde salvar cada arquivo antes de fazer download"</b> e baixe de novo.</p></details>
     <details><summary>Preciso fazer algo no Excel depois?</summary>
       <p>Não. O arquivo já sai em .xlsx, com o nome do lote, pronto para enviar.</p></details>
   </section>

@@ -56,10 +56,18 @@
     var a = m[1], mes = m[2], d = m[3];
     return { pasta: BASE + '/' + a + '/' + mes + ' ' + a + '/' + d + ' ' + mes + ' ' + a + '/' + SUB, dia: d + ' ' + mes + ' ' + a };
   }
+  /* Nome exato do lote: se o navegador salvou como "lote (1).xlsx" porque ja havia um em Downloads,
+     tira o " (1)" para enviar com o nome certo e substituir o antigo no SharePoint. */
+  function nomeLote(n) { return n.replace(/ \(\d+\)(\.xlsx)$/i, '$1'); }
   function adicionar(lista) {
     Array.prototype.forEach.call(lista, function (f) {
-      if (arquivos.some(function (x) { return x.file.name === f.name; })) return;
-      var item = { file: f, dest: destino(f.name), status: '', classe: '' };
+      var nome = nomeLote(f.name);
+      var igual = arquivos.find(function (x) { return x.nome === nome && !x.feito; });
+      if (igual) {                                   /* mesmo lote duas vezes: fica o mais novo */
+        if (f.lastModified > igual.file.lastModified) igual.file = f;
+        return;
+      }
+      var item = { file: f, nome: nome, dest: destino(nome), status: '', classe: '' };
       if (!/\.xlsx$/i.test(f.name)) { item.status = 'Não é .xlsx (use o arquivo baixado pelo botão Baixar lotes)'; item.classe = 'lotesSp_av'; item.pular = true; }
       else if (!item.dest) { item.status = 'Nome não começa com @AAAAMMDD, não sei a pasta do dia'; item.classe = 'lotesSp_av'; item.pular = true; }
       else item.status = 'Vai para a pasta do dia ' + item.dest.dia;
@@ -71,7 +79,7 @@
     var t = $('lotesSp_tab'); t.innerHTML = '';
     arquivos.forEach(function (it) {
       var tr = t.insertRow();
-      tr.insertCell().textContent = it.file.name;
+      tr.insertCell().textContent = it.nome;
       var c = tr.insertCell(); c.className = 's ' + it.classe;
       if (it.link) { var a = document.createElement('a'); a.href = it.link; a.target = '_blank'; a.textContent = it.status; c.appendChild(a); }
       else c.textContent = it.status;
@@ -101,8 +109,8 @@
     if (!r.ok) throw new Error('erro ' + r.status + ' ao procurar o arquivo');
     return !!(await r.json()).Exists;
   }
-  async function enviar(pasta, file) {
-    var url = SITE + "/_api/web/GetFolderByServerRelativePath(decodedurl='" + caminho(pasta) + "')/Files/AddUsingPath(decodedurl='" + caminho(file.name) + "',overwrite=true)";
+  async function enviar(pasta, file, nome) {
+    var url = SITE + "/_api/web/GetFolderByServerRelativePath(decodedurl='" + caminho(pasta) + "')/Files/AddUsingPath(decodedurl='" + caminho(nome) + "',overwrite=true)";
     var r = await fetch(url, { method: 'POST', credentials: 'include', headers: { Accept: 'application/json;odata=nometadata', 'X-RequestDigest': digest }, body: await file.arrayBuffer() });
     if (!r.ok) throw new Error('erro ' + r.status + ' ao enviar');
   }
@@ -122,10 +130,10 @@
             : 'A pasta do dia ' + it.dest.dia + ' não existe. Não enviei.';
           it.classe = 'lotesSp_av'; it.pular = true; desenhar(); continue;
         }
-        var alvo = it.dest.pasta + '/' + it.file.name;
+        var alvo = it.dest.pasta + '/' + it.nome;
         var substituiu = await existeArquivo(alvo);   /* sempre substitui: o arquivo novo vira o original */
         it.status = 'Enviando...'; desenhar();
-        await enviar(it.dest.pasta, it.file);
+        await enviar(it.dest.pasta, it.file, it.nome);
         it.feito = true; it.classe = 'lotesSp_ok'; it.status = (substituiu ? 'Substituído em ' : 'Enviado para ') + it.dest.dia;
         it.link = location.origin + SITE + '/Shared%20Documents/Forms/AllItems.aspx?id=' + encodeURIComponent(it.dest.pasta);
       } catch (e) {
